@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>民族团结与统一战线数据可视化</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/antd@5.10.0/dist/reset.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        :root {
+            --primary-color: #1890ff;
+            --primary-dark: #096dd9;
+            --secondary-color: #722ed1;
+            --background-color: #fafafa;
+            --card-background: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-radius: 15px;
+            --shadow-light: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-medium: 0 8px 24px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            animation: bgFlow 15s ease infinite;
+            background-size: 400% 400%;
+        }
+        
+        @keyframes bgFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            background: var(--background-color);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            border-left: 5px solid var(--primary-color);
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: fadeInLeft 0.6s ease-out forwards;
+        }
+        
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.4s; }
+        .section:nth-child(4) { animation-delay: 0.6s; }
+        
+        @keyframes fadeInLeft {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .section h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section h2::before {
+            content: '📊';
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .chart-item {
+            background: var(--card-background);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border-top: 3px solid transparent;
+        }
+        
+        .chart-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transition: var(--transition);
+        }
+        
+        .chart-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .chart-item:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .chart-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chart-item h3::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .chart {
+            width: 100%;
+            height: 350px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.1) 48%, rgba(255,255,255,0.1) 52%, transparent 52%);
+            background-size: 100px 100px;
+            animation: shimmer 3s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            position: relative;
+        }
+        
+        .stat-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .upload-section {
+            text-align: center;
+            padding: 50px;
+            background: #f0f5ff;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            border: 2px dashed #b7eb8f;
+            transition: var(--transition);
+        }
+        
+        .upload-section:hover {
+            border-color: var(--primary-color);
+            background: #e6f7ff;
+        }
+        
+        .upload-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3);
+        }
+        
+        .upload-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(24, 144, 255, 0.4);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .footer {
+            background: #f0f0f0;
+            padding: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+        
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-light);
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-item label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .filter-item select,
+        .filter-item input {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .filter-item select:hover,
+        .filter-item input:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .filter-item select:focus,
+        .filter-item input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .apply-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .apply-btn:hover {
+            background: #591d96;
+        }
+        
+        .data-info {
+            background: #fff7e6;
+            border: 1px solid #ffd591;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #d46b08;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .data-info::before {
+            content: 'ℹ️';
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .chart {
+                height: 300px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .upload-section {
+                padding: 30px 20px;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .section h2 {
+                font-size: 1.4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>民族团结与统一战线数据可视化</h1>
+            <p>基于爬取的社交媒体数据进行多维度分析</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section">
+                <h2>数据上传</h2>
+                <p>上传CSV数据文件以开始分析</p>
+                <label for="file-upload" class="upload-btn">选择文件</label>
+                <input type="file" id="file-upload" class="file-input" accept=".csv">
+                <p id="file-status" style="margin-top: 20px; color: #666;">未选择文件</p>
+                <div id="data-info" class="data-info" style="display: none;">
+                    目前使用的是模拟数据，上传CSV文件可以使用您自己的数据进行分析
+                </div>
+            </div>
+            
+            <div class="filter-controls">
+                <div class="filter-item">
+                    <label for="data-type">数据类型:</label>
+                    <select id="data-type">
+                        <option value="all">全部数据</option>
+                        <option value="posts">帖子数据</option>
+                        <option value="comments">评论数据</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="time-range">时间范围:</label>
+                    <select id="time-range">
+                        <option value="all">全部时间</option>
+                        <option value="2024">2024年</option>
+                        <option value="2023">2023年</option>
+                        <option value="2022">2022年</option>
+                        <option value="2021">2021年</option>
+                        <option value="2020">2020年及以前</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label for="sort-by">排序方式:</label>
+                    <select id="sort-by">
+                        <option value="likes">按点赞数</option>
+                        <option value="comments">按评论数</option>
+                        <option value="shares">按分享数</option>
+                        <option value="time">按时间</option>
+                    </select>
+                </div>
+                <button id="apply-filter" class="apply-btn">应用筛选</button>
+            </div>
+            
+            <div class="section">
+                <h2>数据概览</h2>
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-posts">0</div>
+                        <div class="stat-label">总帖子数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-comments">0</div>
+                        <div class="stat-label">总评论数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-likes">0</div>
+                        <div class="stat-label">总点赞数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-users">0</div>
+                        <div class="stat-label">参与用户数</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>内容分析</h2>
+                <div class="charts-grid">
+                    <div class="chart-item">
+                        <h3>帖子热度排行</h3>
+                        <div id="hot-posts-chart" class="chart"></div>
+                    </div>
+                    <div class="chart-item">
+                        <h3>时间趋势分析</h3>
+                        <div id="time-trend-chart" class="chart"></div>
+                    </div>
+                    <div class="chart-item">
+                        <h3>地域分布</h3>
+                        <div id="geo-distribution-chart" class="chart"></div>
+                    </div>
+                    <div class="chart-item">
+                        <h3>关键词云</h3>
+                        <div id="keyword-cloud-chart" class="chart"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>互动分析</h2>
+                <div class="charts-grid">
+                    <div class="chart-item">
+                        <h3>点赞-评论-分享关系</h3>
+                        <div id="interaction-chart" class="chart"></div>
+                    </div>
+                    <div class="chart-item">
+                        <h3>内容类型分布</h3>
+                        <div id="content-type-chart" class="chart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 民族团结与统一战线数据可视化平台</p>
+        </div>
+    </div>
+    
+    <script>
+        // 示例数据，实际使用时会从上传的文件中读取
+        const mockData = {
+            posts: [
+                { title: '一个民族也不能少', likes: 3214644, comments: 122259, shares: 56005, createTime: '2021-08-27' },
+                { title: '万家灯火的背后', likes: 458606, comments: 48726, shares: 2817, createTime: '2024-01-14' },
+                { title: '郑強演讲．民族团结', likes: 447869, comments: 16175, shares: 9425, createTime: '2021-02-01' },
+                { title: '民族如繁星 中华人民大团结', likes: 409022, comments: 6653, shares: 45393, createTime: '2024-06-25' },
+                { title: '绕口令里记心间', likes: 388209, comments: 22298, shares: 41547, createTime: '2024-04-19' },
+                { title: '56个民族同唱一首歌', likes: 366286, comments: 679, shares: 43187, createTime: '2019-09-26' },
+                { title: '贵州民族团结大巡游', likes: 353525, comments: 8554, shares: 45498, createTime: '2024-01-15' },
+                { title: '香格里拉各族人民大团结', likes: 324818, comments: 15610, shares: 177554, createTime: '2024-06-08' },
+                { title: '56个民族非遗传承人的故事', likes: 297657, comments: 73, shares: 2266, createTime: '2019-08-07' },
+                { title: '全国少数民族运动会', likes: 254362, comments: 5969, shares: 42665, createTime: '2024-06-25' }
+            ],
+            comments: [
+                { content: '中国无论什么族都叫中华民族！', likes: 5, location: '河南' },
+                { content: '中华民族', likes: 1, location: '广东' },
+                { content: '感谢分享', likes: 2, location: '山东' },
+                { content: '学习了', likes: 0, location: '内蒙古' },
+                { content: '太棒了', likes: 0, location: '云南' },
+                { content: '支持', likes: 1, location: '江西' },
+                { content: '很有意义', likes: 0, location: '广西' },
+                { content: '团结就是力量', likes: 3, location: '湖南' },
+                { content: '我爱中国', likes: 4, location: '江苏' },
+                { content: '五十六个民族是一家', likes: 2, location: '浙江' }
+            ],
+            keywords: [
+                { name: '民族团结', value: 100 },
+                { name: '中华民族', value: 80 },
+                { name: '中国', value: 70 },
+                { name: '团结', value: 65 },
+                { name: '56个民族', value: 60 },
+                { name: '少数民族', value: 55 },
+                { name: '石榴籽', value: 50 },
+                { name: '运动会', value: 45 },
+                { name: '一家亲', value: 40 },
+                { name: '繁荣', value: 35 },
+                { name: '发展', value: 30 },
+                { name: '奋斗', value: 25 },
+                { name: '共同', value: 20 },
+                { name: '祖国', value: 18 },
+                { name: '加油', value: 15 }
+            ]
+        };
+        
+        // 初始化图表
+        let hotPostsChart, timeTrendChart, geoDistributionChart, keywordCloudChart, interactionChart, contentTypeChart;
+        
+        // 等待DOM加载完成后初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化所有图表
+            try {
+                hotPostsChart = echarts.init(document.getElementById('hot-posts-chart'));
+                timeTrendChart = echarts.init(document.getElementById('time-trend-chart'));
+                geoDistributionChart = echarts.init(document.getElementById('geo-distribution-chart'));
+                keywordCloudChart = echarts.init(document.getElementById('keyword-cloud-chart'));
+                interactionChart = echarts.init(document.getElementById('interaction-chart'));
+                contentTypeChart = echarts.init(document.getElementById('content-type-chart'));
+                
+                // 显示模拟数据提示
+                document.getElementById('data-info').style.display = 'block';
+                
+                // 初始加载模拟数据
+                currentData = mockData;
+                updateCharts(mockData);
+                
+                // 添加窗口大小改变时的图表重绘
+                window.addEventListener('resize', function() {
+                    try {
+                        hotPostsChart && hotPostsChart.resize();
+                        timeTrendChart && timeTrendChart.resize();
+                        geoDistributionChart && geoDistributionChart.resize();
+                        keywordCloudChart && keywordCloudChart.resize();
+                        interactionChart && interactionChart.resize();
+                        contentTypeChart && contentTypeChart.resize();
+                    } catch (error) {
+                        console.log('窗口调整大小时重绘图表失败:', error);
+                    }
+                });
+            } catch (error) {
+                console.error('初始化图表失败:', error);
+            }
+        });
+        
+        // 更新统计数据
+        function updateStats(data) {
+            document.getElementById('total-posts').textContent = data.posts.length.toLocaleString();
+            document.getElementById('total-comments').textContent = data.comments.length.toLocaleString();
+            
+            const totalLikes = data.posts.reduce((sum, post) => sum + post.likes, 0);
+            document.getElementById('total-likes').textContent = totalLikes.toLocaleString();
+            
+            // 模拟用户数
+            document.getElementById('total-users').textContent = Math.floor(data.posts.length * 0.8).toLocaleString();
+        }
+        
+        // 更新热度排行图表
+        function updateHotPostsChart(data) {
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    boundaryGap: [0, 0.01]
+                },
+                yAxis: {
+                    type: 'category',
+                    data: data.posts.slice(0, 10).map(post => post.title.length > 15 ? post.title.substring(0, 15) + '...' : post.title).reverse(),
+                    axisLabel: {
+                        fontSize: 11
+                    }
+                },
+                series: [{
+                    name: '点赞数',
+                    type: 'bar',
+                    data: data.posts.slice(0, 10).map(post => post.likes).reverse(),
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                            { offset: 0, color: '#83bff6' },
+                            { offset: 0.5, color: '#188df0' },
+                            { offset: 1, color: '#188df0' }
+                        ])
+                    }
+                }]
+            };
+            hotPostsChart.setOption(option);
+        }
+        
+        // 更新时间趋势图表
+        function updateTimeTrendChart(data) {
+            // 按月份统计
+            const monthlyData = {};
+            data.posts.forEach(post => {
+                const month = post.createTime.substring(0, 7);
+                if (!monthlyData[month]) {
+                    monthlyData[month] = 0;
+                }
+                monthlyData[month]++;
+            });
+            
+            const sortedMonths = Object.keys(monthlyData).sort();
+            const values = sortedMonths.map(month => monthlyData[month]);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: sortedMonths
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [{
+                    name: '帖子数量',
+                    type: 'line',
+                    stack: '总量',
+                    data: values,
+                    smooth: true,
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(24, 144, 255, 0.6)' },
+                            { offset: 1, color: 'rgba(24, 144, 255, 0.1)' }
+                        ])
+                    },
+                    lineStyle: {
+                        color: '#1890ff'
+                    }
+                }]
+            };
+            timeTrendChart.setOption(option);
+        }
+        
+        // 更新地域分布图表
+        function updateGeoDistributionChart(data) {
+            // 统计各地区评论数
+            const locationData = {};
+            data.comments.forEach(comment => {
+                if (!locationData[comment.location]) {
+                    locationData[comment.location] = 0;
+                }
+                locationData[comment.location]++;
+            });
+            
+            const geoData = Object.keys(locationData).map(location => ({
+                name: location,
+                value: locationData[location]
+            }));
+            
+            // 如果没有地图数据，使用柱状图替代
+            if (geoData.length === 0) {
+                const option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'shadow'
+                        }
+                    },
+                    grid: {
+                        left: '3%',
+                        right: '4%',
+                        bottom: '3%',
+                        containLabel: true
+                    },
+                    xAxis: {
+                        type: 'value',
+                        boundaryGap: [0, 0.01]
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: ['暂无地域数据']
+                    },
+                    series: [{
+                        name: '评论数',
+                        type: 'bar',
+                        data: [0],
+                        itemStyle: {
+                            color: '#91d5ff'
+                        }
+                    }]
+                };
+                geoDistributionChart.setOption(option);
+                return;
+            }
+            
+            // 由于没有jQuery，使用原生fetch获取地图数据
+            fetch('https://cdn.jsdelivr.net/npm/echarts/map/json/china.json')
+                .then(response => response.json())
+                .then(chinaMap => {
+                    echarts.registerMap('china', chinaMap);
+                    
+                    const option = {
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{b}: {c} 条评论'
+                        },
+                        visualMap: {
+                            min: 0,
+                            max: Math.max(...geoData.map(d => d.value)),
+                            text: ['高', '低'],
+                            realtime: false,
+                            calculable: true,
+                            inRange: {
+                                color: ['#e6f7ff', '#bae7ff', '#91d5ff', '#69c0ff', '#40a9ff', '#1890ff', '#096dd9']
+                            },
+                            left: 'left',
+                            bottom: '10%'
+                        },
+                        series: [{
+                            name: '评论数',
+                            type: 'map',
+                            map: 'china',
+                            data: geoData,
+                            emphasis: {
+                                itemStyle: {
+                                    areaColor: '#ffd666',
+                                    shadowOffsetX: 0,
+                                    shadowOffsetY: 0,
+                                    shadowBlur: 20,
+                                    borderWidth: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                },
+                                label: {
+                                    show: true,
+                                    fontSize: 16,
+                                    fontWeight: 'bold'
+                                }
+                            },
+                            animation: true,
+                            animationDuration: 1000
+                        }]
+                    };
+                    
+                    geoDistributionChart.setOption(option);
+                })
+                .catch(error => {
+                    console.error('获取地图数据失败:', error);
+                    // 如果获取地图失败，使用柱状图展示
+                    const topLocations = geoData.sort((a, b) => b.value - a.value).slice(0, 10);
+                    const option = {
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '3%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'value',
+                            boundaryGap: [0, 0.01]
+                        },
+                        yAxis: {
+                            type: 'category',
+                            data: topLocations.map(d => d.name).reverse()
+                        },
+                        series: [{
+                            name: '评论数',
+                            type: 'bar',
+                            data: topLocations.map(d => d.value).reverse(),
+                            itemStyle: {
+                                color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                    { offset: 0, color: '#83bff6' },
+                                    { offset: 0.5, color: '#188df0' },
+                                    { offset: 1, color: '#188df0' }
+                                ])
+                            }
+                        }]
+                    };
+                    geoDistributionChart.setOption(option);
+                });
+        }
+        
+        // 更新关键词云图表
+        function updateKeywordCloudChart(data) {
+            const option = {
+                title: {
+                    text: '内容关键词分析',
+                    left: 'center',
+                    top: 10,
+                    textStyle: {
+                        fontSize: 14,
+                        fontWeight: 'normal',
+                        color: '#666'
+                    }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        return params.name + ': ' + params.value;
+                    }
+                },
+                series: [{
+                    type: 'wordCloud',
+                    shape: 'circle',
+                    left: 'center',
+                    top: 'center',
+                    width: '90%',
+                    height: '80%',
+                    right: null,
+                    bottom: null,
+                    sizeRange: [12, 60],
+                    rotationRange: [-45, 45],
+                    rotationStep: 45,
+                    gridSize: 8,
+                    drawOutOfBound: false,
+                    textStyle: {
+                        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                        fontWeight: 'bold',
+                        color: function () {
+                            const colors = [
+                                '#1890ff', '#722ed1', '#13c2c2', '#52c41a', '#faad14',
+                                '#f5222d', '#fa8c16', '#eb2f96', '#a0d911', '#2f54eb'
+                            ];
+                            return colors[Math.floor(Math.random() * colors.length)];
+                        }
+                    },
+                    emphasis: {
+                        focus: 'self',
+                        textStyle: {
+                            shadowBlur: 10,
+                            shadowColor: '#333',
+                            fontSize: function(params) {
+                                return params.size * 1.2;
+                            }
+                        },
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    },
+                    animation: true,
+                    animationDuration: 2000,
+                    animationEasing: 'elasticOut',
+                    data: data.keywords
+                }]
+            };
+            
+            keywordCloudChart.setOption(option);
+        }
+        
+        // 更新互动关系图表
+        function updateInteractionChart(data) {
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross',
+                        label: {
+                            backgroundColor: '#6a7985'
+                        }
+                    }
+                },
+                legend: {
+                    data: ['点赞数', '评论数', '分享数']
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: data.posts.slice(0, 10).map(post => post.createTime)
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: '点赞数',
+                        type: 'line',
+                        stack: '总量',
+                        data: data.posts.slice(0, 10).map(post => post.likes),
+                        lineStyle: {
+                            color: '#1890ff'
+                        }
+                    },
+                    {
+                        name: '评论数',
+                        type: 'line',
+                        stack: '总量',
+                        data: data.posts.slice(0, 10).map(post => post.comments),
+                        lineStyle: {
+                            color: '#52c41a'
+                        }
+                    },
+                    {
+                        name: '分享数',
+                        type: 'line',
+                        stack: '总量',
+                        data: data.posts.slice(0, 10).map(post => post.shares),
+                        lineStyle: {
+                            color: '#faad14'
+                        }
+                    }
+                ]
+            };
+            interactionChart.setOption(option);
+        }
+        
+        // 更新内容类型图表
+        function updateContentTypeChart() {
+            const option = {
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                },
+                series: [{
+                    name: '内容类型',
+                    type: 'pie',
+                    radius: '50%',
+                    data: [
+                        { value: 60, name: '视频内容' },
+                        { value: 25, name: '图文内容' },
+                        { value: 10, name: '直播内容' },
+                        { value: 5, name: '其他内容' }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            };
+            contentTypeChart.setOption(option);
+        }
+        
+        // 处理文件上传
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('file-status').textContent = `已选择文件: ${file.name}`;
+                document.getElementById('data-info').style.display = 'none';
+                
+                // 显示加载状态
+                const status = document.getElementById('file-status');
+                const originalText = status.textContent;
+                status.textContent = '正在解析文件...';
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    try {
+                        const csvData = event.target.result;
+                        const parsedData = parseCSVData(csvData);
+                        
+                        // 保存当前数据
+                        currentData = parsedData;
+                        
+                        // 应用筛选并更新图表
+                        const filteredData = filterData(parsedData);
+                        updateCharts(filteredData);
+                        
+                        status.textContent = `已成功加载: ${parsedData.posts.length} 条帖子, ${parsedData.comments.length} 条评论`;
+                        status.style.color = '#52c41a';
+                    } catch (error) {
+                        console.error('解析文件失败:', error);
+                        status.textContent = '文件解析失败，请检查文件格式';
+                        status.style.color = '#ff4d4f';
+                    }
+                };
+                
+                reader.onerror = function() {
+                    status.textContent = '文件读取失败';
+                    status.style.color = '#ff4d4f';
+                };
+                
+                reader.readAsText(file);
+            }
+        });
+        
+        // 当前数据状态
+        let currentData = mockData;
+        
+        // 筛选按钮事件
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定筛选按钮事件
+            document.getElementById('apply-filter').addEventListener('click', function() {
+                const filteredData = filterData(currentData);
+                updateCharts(filteredData);
+            });
+        });
+        
+        // 解析CSV数据 - 超级增强版，支持多种格式
+        function parseCSVData(csvString) {
+            // 更健壮的CSV解析器，处理引号内的逗号和各种边缘情况
+            function parseCSVLine(line) {
+                // 处理BOM字符
+                line = line.replace(/^\ufeff/, '');
+                
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                let escapeNext = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    
+                    if (escapeNext) {
+                        current += char;
+                        escapeNext = false;
+                    } else if (char === '\\') {
+                        escapeNext = true;
+                    } else if (char === '"') {
+                        inQuotes = !inQuotes;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                
+                result.push(current.trim());
+                return result;
+            }
+            
+            // 清理和预处理CSV字符串
+            const cleanedString = csvString
+                .replace(/\r\n/g, '\n')  // 统一行尾
+                .replace(/\r/g, '\n');   // 处理单独的回车符
+            
+            const lines = cleanedString.split('\n')
+                .filter(line => line.trim() && !line.startsWith('#')); // 过滤空行和注释行
+            
+            if (lines.length === 0) {
+                throw new Error('CSV文件为空');
+            }
+            
+            const headers = parseCSVLine(lines[0]);
+            console.log('CSV列头:', headers); // 调试信息
+            
+            const posts = [];
+            const comments = [];
+            
+            // 智能字段映射
+            const headerLower = headers.map(h => h.toLowerCase());
+            const fieldMap = {
+                title: findMatchingIndex(headerLower, ['title', '标题', 'post_title']),
+                content: findMatchingIndex(headerLower, ['content', '内容', 'desc', '描述', '评论']),
+                likes: findMatchingIndex(headerLower, ['likes', '点赞', 'liked_count', '赞数']),
+                comments: findMatchingIndex(headerLower, ['comments', '评论数', 'comment_count']),
+                shares: findMatchingIndex(headerLower, ['shares', '分享', 'share_count']),
+                time: findMatchingIndex(headerLower, ['time', 'create_time', '时间', 'created_at']),
+                user: findMatchingIndex(headerLower, ['user', 'nickname', '用户', 'username']),
+                location: findMatchingIndex(headerLower, ['location', '地区', 'ip_location', '位置'])
+            };
+            
+            console.log('字段映射结果:', fieldMap); // 调试信息
+            
+            // 尝试解析每一行数据
+            for (let i = 1; i < lines.length; i++) {
+                try {
+                    const values = parseCSVLine(lines[i]);
+                    
+                    // 尝试作为帖子或评论解析
+                    const item = parseItem(values, fieldMap);
+                    if (item) {
+                        if (item.isPost) {
+                            posts.push(item.data);
+                        } else {
+                            comments.push(item.data);
+                        }
+                    }
+                } catch (e) {
+                    console.warn('解析第', i + 1, '行时出错:', e.message);
+                    // 继续处理下一行，不中断整体解析
+                }
+            }
+            
+            // 如果没有解析到数据，尝试通用格式解析
+            if (posts.length === 0 && comments.length === 0) {
+                console.log('使用通用格式重新尝试解析...');
+                return parseGenericFormat(lines, headers);
+            }
+            
+            // 自动生成关键词
+            const keywords = generateKeywords(posts, comments);
+            
+            console.log(`成功解析: ${posts.length}个帖子, ${comments.length}条评论`);
+            return { posts, comments, keywords };
+        }
+        
+        // 查找匹配的字段索引
+        function findMatchingIndex(headerLower, possibleNames) {
+            for (const name of possibleNames) {
+                const index = headerLower.findIndex(h => h.includes(name));
+                if (index !== -1) {
+                    return index;
+                }
+            }
+            return -1;
+        }
+        
+        // 解析单个数据项
+        function parseItem(values, fieldMap) {
+            // 简单的启发式判断：如果有标题字段或内容较长，视为帖子
+            const hasTitle = fieldMap.title !== -1 && values[fieldMap.title] && values[fieldMap.title].length > 0;
+            const hasLongContent = fieldMap.content !== -1 && values[fieldMap.content] && values[fieldMap.content].length > 10;
+            const isPost = hasTitle || hasLongContent;
+            
+            if (isPost) {
+                return {
+                    isPost: true,
+                    data: {
+                        title: getValue(values, fieldMap.title) || 
+                              (fieldMap.content !== -1 ? truncateText(getValue(values, fieldMap.content), 30) : '无标题'),
+                        desc: fieldMap.content !== -1 ? getValue(values, fieldMap.content) : '',
+                        likes: parseNumber(getValue(values, fieldMap.likes)),
+                        comments: parseNumber(getValue(values, fieldMap.comments)),
+                        shares: parseNumber(getValue(values, fieldMap.shares)),
+                        createTime: parseTime(getValue(values, fieldMap.time)),
+                        nickname: getValue(values, fieldMap.user) || '未知用户'
+                    }
+                };
+            } else {
+                // 视为评论
+                return {
+                    isPost: false,
+                    data: {
+                        content: getValue(values, fieldMap.content) || getValue(values, fieldMap.title) || '',
+                        likes: parseNumber(getValue(values, fieldMap.likes)),
+                        location: getValue(values, fieldMap.location) || '未知地区',
+                        createTime: parseTime(getValue(values, fieldMap.time)),
+                        nickname: getValue(values, fieldMap.user) || '匿名用户'
+                    }
+                };
+            }
+        }
+        
+        // 通用格式解析（当智能映射失败时使用）
+        function parseGenericFormat(lines, headers) {
+            const posts = [];
+            const comments = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseCSVLine(lines[i]);
+                
+                // 尝试作为帖子解析（取前几列作为标题和内容）
+                if (values.length >= 3) {
+                    posts.push({
+                        title: values[0] || values[1] || '无标题',
+                        desc: values[1] || values[2] || '',
+                        likes: parseNumber(values[3]),
+                        comments: parseNumber(values[4]),
+                        shares: parseNumber(values[5]),
+                        createTime: parseTime(values[2]) || new Date().toISOString().split('T')[0],
+                        nickname: values[6] || '未知用户'
+                    });
+                }
+            }
+            
+            // 自动生成关键词
+            const keywords = generateKeywords(posts, comments);
+            
+            return { posts, comments, keywords };
+        }
+        
+        // 辅助函数：安全获取值
+        function getValue(values, index) {
+            return (index !== -1 && values[index]) ? values[index].trim() : '';
+        }
+        
+        // 辅助函数：安全解析数字
+        function parseNumber(value) {
+            if (!value) return 0;
+            
+            // 处理包含逗号的数字
+            const cleanValue = String(value).replace(/,/g, '');
+            const num = parseInt(cleanValue);
+            
+            return isNaN(num) ? 0 : num;
+        }
+        
+        // 辅助函数：解析时间
+        function parseTime(timeStr) {
+            if (!timeStr) return new Date().toISOString().split('T')[0];
+            
+            // 尝试多种时间格式
+            let date;
+            
+            // 时间戳格式
+            if (/^\d{10,13}$/.test(timeStr)) {
+                date = new Date(parseInt(timeStr) * (timeStr.length === 10 ? 1000 : 1));
+            }
+            // 2024-01-01格式
+            else if (/^\d{4}-\d{2}-\d{2}/.test(timeStr)) {
+                date = new Date(timeStr);
+            }
+            // 2024/01/01格式
+            else if (/^\d{4}\/\d{2}\/\d{2}/.test(timeStr)) {
+                date = new Date(timeStr);
+            }
+            // 其他格式
+            else {
+                date = new Date(timeStr);
+            }
+            
+            return date instanceof Date && !isNaN(date) ? date.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
+        }
+        
+        // 辅助函数：截断文本
+        function truncateText(text, maxLength) {
+            return text && text.length > maxLength ? text.substring(0, maxLength) + '...' : text || '';
+        }
+        
+        // 根据内容自动生成关键词
+        function generateKeywords(posts, comments) {
+            const keywordMap = {};
+            const stopWords = new Set(['的', '了', '在', '是', '我', '有', '和', '就', '不', '人', '都', '一', '一个', '上', '也', '很', '到', '说', '要', '去', '你', '会', '着', '没有', '看', '好', '自己', '这']);
+            
+            // 从帖子标题和描述中提取关键词
+            posts.forEach(post => {
+                const text = (post.title + ' ' + post.desc).toLowerCase();
+                const words = text.match(/[\u4e00-\u9fa5]+/g) || [];
+                
+                words.forEach(word => {
+                    if (word.length > 1 && !stopWords.has(word)) {
+                        keywordMap[word] = (keywordMap[word] || 0) + 1;
+                    }
+                });
+            });
+            
+            // 从评论中提取关键词
+            comments.forEach(comment => {
+                const text = comment.content.toLowerCase();
+                const words = text.match(/[\u4e00-\u9fa5]+/g) || [];
+                
+                words.forEach(word => {
+                    if (word.length > 1 && !stopWords.has(word)) {
+                        keywordMap[word] = (keywordMap[word] || 0) + 0.5; // 评论权重稍低
+                    }
+                });
+            });
+            
+            // 转换为词云需要的格式并排序
+            return Object.keys(keywordMap)
+                .map(word => ({ name: word, value: keywordMap[word] }))
+                .sort((a, b) => b.value - a.value)
+                .slice(0, 100);
+        }
+        
+        // 数据筛选函数
+        function filterData(data) {
+            const dataType = document.getElementById('data-type').value;
+            const timeRange = document.getElementById('time-range').value;
+            const sortBy = document.getElementById('sort-by').value;
+            
+            let filteredPosts = [...data.posts];
+            
+            // 按时间范围筛选
+            if (timeRange !== 'all') {
+                const year = parseInt(timeRange);
+                filteredPosts = filteredPosts.filter(post => {
+                    const postYear = new Date(post.createTime).getFullYear();
+                    if (year === 2020) {
+                        return postYear <= 2020;
+                    }
+                    return postYear === year;
+                });
+            }
+            
+            // 按类型筛选
+            if (dataType === 'comments') {
+                // 如果选择评论数据，调整显示方式
+                document.getElementById('total-posts').textContent = filteredPosts.length.toLocaleString();
+                document.getElementById('total-comments').textContent = data.comments.length.toLocaleString();
+            }
+            
+            // 排序
+            filteredPosts.sort((a, b) => {
+                switch (sortBy) {
+                    case 'likes':
+                        return b.likes - a.likes;
+                    case 'comments':
+                        return b.comments - a.comments;
+                    case 'shares':
+                        return b.shares - a.shares;
+                    case 'time':
+                        return new Date(b.createTime) - new Date(a.createTime);
+                    default:
+                        return 0;
+                }
+            });
+            
+            return { ...data, posts: filteredPosts };
+        }
+        
+        // 更新所有图表
+        function updateCharts(data) {
+            updateStats(data);
+            updateHotPostsChart(data);
+            updateTimeTrendChart(data);
+            updateGeoDistributionChart(data);
+            updateKeywordCloudChart(data);
+            updateInteractionChart(data);
+            updateContentTypeChart();
+        }
+        
+        // 响应式处理
+        window.addEventListener('resize', function() {
+            hotPostsChart.resize();
+            timeTrendChart.resize();
+            geoDistributionChart.resize();
+            keywordCloudChart.resize();
+            interactionChart.resize();
+            contentTypeChart.resize();
+        });
+        
+        // 移除直接调用，改为在DOM加载完成后在初始化函数中调用
+    </script>
+</body>
+</html>
